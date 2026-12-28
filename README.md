@@ -286,7 +286,7 @@ covered by offline unit tests (`npm run test:unit`).
 - `contracts/escrow/` — Soroban escrow contract (Rust, soroban-sdk 25)
 - `contracts/deploy-testnet.mjs` — deploy + exercise the contract
 - `test/run-data.test.mjs` — offline proof-validation unit tests
-- `Dockerfile` / `render.yaml` — hosted-demo readiness (not deployed)
+- `Dockerfile` / `render.yaml` — hosted demo live on Vercel
 
 ## Honest status & limitations
 
