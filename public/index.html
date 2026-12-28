@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Courier — quest board</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #0b1020; color: #e8ecf8; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { margin-bottom: 4px; } .sub { color: #9aa7c7; margin-top: 0; }
+  .card { background: #151c33; border: 1px solid #26325a; border-radius: 12px; padding: 16px; margin: 14px 0; }
+  label { display: block; font-size: 13px; color: #9aa7c7; margin: 10px 0 4px; }
+  input { width: 100%; box-sizing: border-box; padding: 9px; border-radius: 8px; border: 1px solid #33427a; background: #0e1430; color: inherit; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 140px; gap: 12px; }
+  button { background: #ffb020; color: #201600; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; margin-top: 14px; }
+  button.secondary { background: #26325a; color: #e8ecf8; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .badge { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: #26325a; text-transform: uppercase; letter-spacing: .04em; }
+  .badge.open { background: #14532d; } .badge.accepted { background: #7c4a03; } .badge.completed { background: #1e40af; } .badge.refunded { background: #5b21b6; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+  .step { background: #151c33; border: 1px solid #26325a; border-radius: 12px; padding: 12px; font-size: 14px; }
+  .step b { color: #ffb020; } @media (max-width: 640px) { .steps { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr; } }
+  .meta { color: #9aa7c7; font-size: 14px; } a { color: #7dd3fc; }
+  .tx { font-size: 13px; word-break: break-all; } #msg { min-height: 20px; color: #fbbf24; }
+  code { font-size: 12px; color: #c4b5fd; word-break: break-all; }
+  .hero { font-size: 18px; line-height: 1.45; }
+  .hero b { color: #ffb020; }
+  .judge { border-color: #ffb020; background: linear-gradient(135deg, #1c2447, #151c33); }
+  .judge button { font-size: 17px; padding: 13px 22px; }
+  .step.active { border-color: #ffb020; box-shadow: 0 0 0 1px #ffb020 inset; }
+  .proofgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center; }
+  .proofgrid div { background: #0e1430; border: 1px solid #26325a; border-radius: 10px; padding: 10px 4px; }
+  .proofgrid b { display: block; font-size: 22px; color: #ffb020; }
+  .proofgrid span { font-size: 12px; color: #9aa7c7; text-transform: uppercase; letter-spacing: .04em; }
+  @media (max-width: 640px) { .proofgrid { grid-template-columns: repeat(2, 1fr); } }
+  #banner { display: none; border-radius: 12px; padding: 16px; margin: 14px 0; font-size: 17px; font-weight: 700; }
+  #banner.released { display: block; background: #14532d; border: 1px solid #22c55e; animation: pop .45s ease; }
+  #banner.refunded { display: block; background: #3b1470; border: 1px solid #a78bfa; animation: pop .45s ease; }
+  #banner.rejected { display: block; background: #5b1a1a; border: 1px solid #f87171; animation: pop .45s ease; }
+  @keyframes pop { 0% { transform: scale(.96); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  details summary { cursor: pointer; color: #9aa7c7; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🛰️ Orbit Courier</h1>
+  <p class="hero">Most escrow locks money for invoices or prize pools. Orbit Courier locks <b>one sender's reward for one delivery job</b> — finishing the playable run <b>is</b> the proof-of-delivery that releases it, a forged run is rejected before money moves, and an undelivered job refunds by contract rule.</p>
+  <div class="steps">
+    <div class="step" id="step1"><b>1 · Lock</b><br>Sender posts a quest; the reward locks in the Soroban escrow contract before work starts.</div>
+    <div class="step" id="step2"><b>2 · Run</b><br>Courier accepts and plays the delivery run. A forged run is rejected before money moves.</div>
+    <div class="step" id="step3"><b>3 · Release / refund</b><br>Proof-of-delivery releases the XLM; no delivery by the deadline and the contract refunds the sender.</div>
+  </div>
+
+  <section class="card judge">
+    <h2>⏱️ Judge demo — one click, no wallet</h2>
+    <p class="meta">Demo quest (labelled, testnet): one click locks 25 XLM in the escrow contract, accepts as courier, and starts the delivery run. Finish the run and watch the proof anchor + release land on-chain below. Demo accounts are Friendbot-funded testnet accounts — no extension, no real funds.</p>
+    <button id="judgeDemo">▶️ Lock 25 XLM &amp; play the delivery run</button>
+    <p class="meta">Prefer the manual path? Post your own quest below — same contract, same rules.</p>
+  </section>
+
+  <section class="card" id="proofPanel">
+    <h2>🔎 Live on-chain proof</h2>
+    <div class="proofgrid">
+      <div><b id="pcLocked">0</b><span>quests locked</span></div>
+      <div><b id="pcReleased">0</b><span>rewards released</span></div>
+      <div><b id="pcRefunded">0</b><span>refunds</span></div>
+      <div><b id="pcRejected">0</b><span>forged runs rejected</span></div>
+    </div>
+    <p class="tx" id="contractLine">Escrow contract: loading…</p>
+    <div id="latestTxs"></div>
+  </section>
+
+  <div id="banner" role="alert"></div>
+  <p id="msg" role="status" aria-live="polite"></p>
+
+  <section class="card">
+    <h2>Post a quest</h2>
+    <label>Title</label><input id="title" value="Deliver the moon parcel">
+    <div class="row">
+      <div><label>From</label><input id="from" value="Orbit Station"></div>
+      <div><label>To</label><input id="to" value="Crater Market"></div>
+      <div><label>Reward (XLM)</label><input id="reward" type="number" value="25" min="1"></div>
+    </div>
+    <button id="post">Lock reward &amp; post quest</button>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Demo accounts (testnet, Friendbot-funded)</summary>
+      <div id="accounts" class="meta">Loading… (first load funds fresh Friendbot accounts)</div>
+    </details>
+  </section>
+
+  <section class="card" id="gameCard" hidden>
+    <h2>🚀 Delivery run</h2>
+    <p class="meta">Dodge the meteors ☄️, grab stars ⭐, reach the destination. Move with ↑/↓ or W/S, swipe, or the buttons. Finishing the run anchors your proof-of-delivery and releases the escrow.</p>
+    <canvas id="game" width="720" height="360" style="width:100%;border-radius:12px;background:#0b1020"></canvas>
+    <div style="display:flex;gap:12px">
+      <button class="secondary" onclick="OrbitGame.move(-1)" style="flex:1">⬆️ Up</button>
+      <button class="secondary" onclick="OrbitGame.move(1)" style="flex:1">⬇️ Down</button>
+    </div>
+  </section>
+
+  <h2>Quest board</h2>
+  <div id="quests"><p class="meta">No quests yet.</p></div>
+</main>
+<script src="/game.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const msg = (t) => ($("msg").textContent = t);
+let forgedRejected = 0;
+function banner(kind, text) {
+  const b = $("banner");
+  b.className = kind;
+  b.textContent = text;
+  b.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function setStep(n) {
+  for (const i of [1, 2, 3]) $("step" + i).classList.toggle("active", i === n);
+}
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function call(method, path, body) {
+  const res = await fetch(path, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || res.status);
+  return data;
+}
+async function refresh() {
+  const state = await call("GET", "/api/state");
+  $("accounts").innerHTML = `<div><b>escrow</b> — ${state.escrowMode} · contract <code>${state.contractId}</code></div>` + Object.entries(state.accounts)
+    .map(([role, a]) => `<div><b>${role}</b> — ${a.balanceXLM} XLM<br><code>${a.publicKey}</code></div>`).join("");
+  $("contractLine").innerHTML = state.contractId
+    ? `Escrow contract (${state.escrowMode}, Stellar testnet): <a href="https://stellar.expert/explorer/testnet/contract/${state.contractId}" target="_blank" rel="noreferrer"><code>${state.contractId}</code></a>`
+    : `Escrow mode: ${state.escrowMode} (classic fallback)`;
+  const { quests } = await call("GET", "/api/quests");
+  $("pcLocked").textContent = quests.length;
+  $("pcReleased").textContent = quests.filter((q) => q.status === "completed").length;
+  $("pcRefunded").textContent = quests.filter((q) => q.status === "refunded").length;
+  $("pcRejected").textContent = forgedRejected;
+  const txRows = quests.flatMap((q) =>
+    Object.entries(q.txLinks).map(([k, v]) => ({ k, v, hash: q.txs[k], title: q.title, onChainQuestId: q.onChainQuestId })));
+  $("latestTxs").innerHTML = txRows.length
+    ? txRows.slice(0, 6).map((t) => `<p class="tx">${t.k}${t.onChainQuestId !== null ? ` · on-chain quest #${t.onChainQuestId}` : ""} · ${esc(t.title)}: <a href="${t.v}" target="_blank" rel="noreferrer" title="${t.hash}">${t.hash.slice(0, 12)}…${t.hash.slice(-6)}</a> (stellar.expert)</p>`).join("")
+    : `<p class="meta">No transactions yet this session — run the judge demo and the lock tx appears here.</p>`;
+  $("quests").innerHTML = quests.length ? quests.map((q) => `
+    <article class="card">
+      <span class="badge ${q.status}">${q.status}</span>
+      <h3>${esc(q.title)}</h3>
+      <p class="meta">${esc(q.from)} → ${esc(q.to)} · reward <b>${q.rewardXLM} XLM</b> · quest <code>${q.id}</code> · escrow ${q.escrowMode}${q.onChainQuestId !== null ? ` · on-chain #${q.onChainQuestId}` : ""} · deadline ${new Date(q.deadline * 1000).toLocaleTimeString()}</p>
+      ${q.fallbackReason ? `<p class="tx">⚠️ ${esc(q.fallbackReason)}</p>` : ""}
+      ${q.proofHash ? `<p class="tx">Proof hash: <code>${q.proofHash}</code></p>` : ""}
+      ${Object.entries(q.txLinks).map(([k, v]) => `<p class="tx">${k}: <a href="${v}" target="_blank" rel="noreferrer" title="${q.txs[k]}">${q.txs[k].slice(0, 12)}…${q.txs[k].slice(-6)}</a> (stellar.expert)</p>`).join("")}
+      ${q.status === "open" ? `<button onclick="act('${q.id}','accept',this)">Accept as courier</button>
+        <button class="secondary" onclick="act('${q.id}','refund',this)">Refund sender (contract: after deadline only)</button>` : ""}
+      ${q.status === "accepted" ? `<button onclick='playRun(${JSON.stringify(q).replace(/'/g,"&#39;")})'>▶️ Play delivery run</button>
+        <button class="secondary" onclick='tryForged(${JSON.stringify(q.id)},${JSON.stringify(q.from)},${JSON.stringify(q.to)},this)'>🛡️ Try a forged run (must be rejected)</button>` : ""}
+      ${q.run ? `<p class="tx">Run: score ${q.run.score} · ⭐ ${q.run.stars} · ⏱ ${q.run.timeSec}s · hits ${q.run.hits}</p>` : ""}
+    </article>`).join("") : `<p class="meta">No quests yet.</p>`;
+}
+async function act(id, verb, btn) {
+  if (btn) btn.disabled = true;
+  msg(verb + "… submitting testnet transaction");
+  try {
+    const { quest } = await call("POST", `/api/quests/${id}/${verb}`, {});
+    msg("Done: " + verb);
+    if (verb === "refund") { setStep(3); banner("refunded", `↩️ Refunded: ${quest.rewardXLM} XLM returned to the sender by contract rule — no delivery, no payment.`); }
+    if (verb === "accept") setStep(2);
+  } catch (e) { msg("Error: " + e.message); }
+  refresh();
+}
+async function tryForged(id, from, to, btn) {
+  if (btn) btn.disabled = true;
+  msg("Submitting a forged run (inflated score) — validation must reject it before money moves…");
+  try {
+    await call("POST", `/api/quests/${id}/complete`, { runData: `route:${from}>${to}|time:35s|score:9999|stars:30|hits:0` });
+    banner("rejected", "⚠️ Forged run was NOT rejected — this should never happen.");
+  } catch (e) {
+    forgedRejected++;
+    banner("rejected", `🛡️ Forged run rejected: ${e.message}. Escrow stays locked — now finish the real run to release it.`);
+    msg("Forged run rejected before any proof was anchored.");
+  }
+  if (btn) btn.disabled = false;
+  refresh();
+}
+function playRun(quest) {
+  setStep(2);
+  $("gameCard").hidden = false;
+  $("gameCard").scrollIntoView({ behavior: "smooth" });
+  msg("Run started: " + quest.from + " → " + quest.to);
+  OrbitGame.start($("game"), quest, async (won, runData) => {
+    if (!won) { msg("Run failed — press Play to retry. Escrow stays locked."); return; }
+    msg("Delivered! Anchoring proof-of-delivery and releasing escrow…");
+    try {
+      const { quest: done } = await call("POST", `/api/quests/${quest.id}/complete`, { runData });
+      setStep(3);
+      banner("released", `🎉 Delivered! Proof-of-delivery anchored on-chain and ${done.rewardXLM} XLM released from escrow to the courier. Tx links are in the proof panel above.`);
+      msg(`Proof anchored, ${done.rewardXLM} XLM released to courier. 🎉`);
+      $("gameCard").hidden = true;
+    } catch (e) { msg("Error: " + e.message); }
+    refresh();
+  });
+}
+$("judgeDemo").onclick = async () => {
+  const btn = $("judgeDemo");
+  btn.disabled = true;
+  setStep(1);
+  msg("Judge demo: locking 25 XLM in the escrow contract…");
+  try {
+    const { quest } = await call("POST", "/api/quests", { title: "Judge demo — deliver the moon parcel", from: "Orbit Station", to: "Crater Market", rewardXLM: 25 });
+    msg(`Locked on-chain${quest.onChainQuestId !== null ? ` (quest #${quest.onChainQuestId})` : ""}. Accepting as courier…`);
+    const { quest: accepted } = await call("POST", `/api/quests/${quest.id}/accept`, {});
+    await refresh();
+    playRun(accepted);
+  } catch (e) { msg("Error: " + e.message); }
+  btn.disabled = false;
+  refresh();
+};
+$("post").onclick = async () => {
+  $("post").disabled = true; msg("Locking reward in escrow…");
+  try {
+    await call("POST", "/api/quests", { title: $("title").value, from: $("from").value, to: $("to").value, rewardXLM: Number($("reward").value) });
+    msg("Quest posted, reward locked on-chain.");
+  } catch (e) { msg("Error: " + e.message); }
+  $("post").disabled = false; refresh();
+};
+refresh().catch((e) => msg("Error: " + e.message));
+</script>
+</body>
+</html>

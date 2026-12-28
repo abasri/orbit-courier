@@ -1,0 +1,29 @@
+{
+  "name": "orbit-courier",
+  "version": "0.4.0",
+  "description": "Escrowed delivery quests on Stellar testnet: post a parcel job, a courier plays the delivery run, proof-of-delivery releases XLM.",
+  "scripts": {
+    "demo": "node src/demo.mjs",
+    "demo:classic": "ESCROW_MODE=classic node src/demo.mjs",
+    "start": "node src/server.mjs",
+    "test": "node src/e2e-testnet.mjs",
+    "test:unit": "node --test test/run-data.test.mjs",
+    "test:classic": "ESCROW_MODE=classic node src/e2e-testnet.mjs"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "escrow",
+    "game",
+    "testnet"
+  ],
+  "author": "abasri",
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}

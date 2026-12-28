@@ -1,0 +1,10 @@
+# One-click hosted demo (Render free tier blueprint).
+# Testnet only: no secrets, no env vars, state resets on restart.
+services:
+  - type: web
+    name: orbit-courier
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.mjs
+    healthCheckPath: /healthz
