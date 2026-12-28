@@ -1,0 +1,22 @@
+name: extract
+on: push
+permissions: {contents: write}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          mkdir -p /tmp/x
+          unzip -o orbit-courier-repo.zip -d /tmp/x
+          ls -laR /tmp/x
+          SRC=/tmp/x
+          test -f $SRC/README.md || SRC=$(find /tmp/x -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          cp -a $SRC/. .
+          rm -f orbit-courier-repo.zip .github/workflows/extract.yml
+          git config user.name bot
+          git config user.email bot@example.com
+          git add -A
+          git commit -m "Add Orbit Courier project files"
+          git push
