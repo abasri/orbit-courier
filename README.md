@@ -1,5 +1,7 @@
 # Orbit Courier — escrowed delivery quests on Stellar
 
+
+
 Post a parcel quest, lock the reward in a **Soroban escrow contract** on
 Stellar, and a courier earns it by completing the delivery run in a
 playable mini-game. Proof-of-delivery releases the XLM; no delivery
@@ -313,3 +315,4 @@ covered by offline unit tests (`npm run test:unit`).
 ## License
 
 MIT — see [LICENSE](LICENSE).
+**Live demo (judge path):** https://orbit-courier-kohl.vercel.app/ — open it, click **Run judge demo**, and the quest locks on Stellar testnet, the delivery game starts, and the Live on-chain proof panel shows the contract state. The **Try a forged run** button demonstrates a rejected fake proof.
