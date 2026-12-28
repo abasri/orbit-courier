@@ -86,3 +86,5 @@ export const server = createServer(async (req, res) => {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   server.listen(port, () => console.log(`Orbit Courier quest board: http://localhost:${port} (Stellar testnet)`));
 }
+
+export default server;
