@@ -24,7 +24,8 @@ paths in one file, no need to parse this README.
 
 ## Judge path (fastest first)
 
-1. **Live demo, zero setup:** https://orbit-courier-kohl.vercel.app/ — click **Lock 25 XLM & play the delivery run**, no wallet. 2. **78 seconds, zero setup:** watch the demo video above — lock, forged
+1. **Live demo, zero setup:** https://orbit-courier-kohl.vercel.app/ — click **Lock 25 XLM & play the delivery run**, no wallet.
+2. **78 seconds, zero setup:** watch the demo video above — lock, forged
    run rejected, proof anchored, release, refund after deadline.
 3. **One command, real testnet:** `npm install && npm run demo`
    (Node ≥ 18, ~1 minute). Expect fresh Friendbot accounts, a forged run
