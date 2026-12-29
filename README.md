@@ -24,13 +24,13 @@ paths in one file, no need to parse this README.
 
 ## Judge path (fastest first)
 
-1. **78 seconds, zero setup:** watch the demo video above — lock, forged
+1. **Live demo, zero setup:** https://orbit-courier-kohl.vercel.app/ — click **Lock 25 XLM & play the delivery run**, no wallet. 2. **78 seconds, zero setup:** watch the demo video above — lock, forged
    run rejected, proof anchored, release, refund after deadline.
-2. **One command, real testnet:** `npm install && npm run demo`
+3. **One command, real testnet:** `npm install && npm run demo`
    (Node ≥ 18, ~1 minute). Expect fresh Friendbot accounts, a forged run
    rejected before money moves, tx hashes with explorer links for lock →
    proof → release → refund, ending in `DEMO OK`.
-3. **Play it yourself:** `npm start`, open http://localhost:3000, click
+4. **Or play it locally:** `npm start`, open http://localhost:3000, click
    **▶️ Lock 25 XLM & play the delivery run** — one click locks the
    reward in the contract, accepts as courier and starts the run
    (~35 s, labelled demo quest, no wallet). The **Live on-chain proof**
@@ -38,7 +38,7 @@ paths in one file, no need to parse this README.
    stellar.expert; on an accepted quest, **🛡️ Try a forged run** shows
    the rejection live before any money moves. Posting your own quest
    manually uses the same contract and rules.
-4. **Verify without running anything:** contract ID and tx table under
+5. **Verify without running anything:** contract ID and tx table under
    [Testnet proof](#testnet-proof), or [`docs/proof.json`](docs/proof.json).
 
 ## Judge check (60 seconds, then proof)
@@ -244,10 +244,10 @@ their tx hashes in git history and `contracts/README.md`.
 | `npm run test:classic` | E2E assertions, classic mode |
 | `npm run test:unit` | Offline unit tests for runData proof validation (no network) |
 
-**Hosted demo readiness:** `Dockerfile` and `render.yaml` are included
-(free-tier blueprint, `/healthz` liveness probe, no secrets/env). No
-live instance is claimed — deploy either file and the quest board is
-public; state resets on restart by design (testnet demo accounts).
+**Live hosted demo:** https://orbit-courier-kohl.vercel.app/ — click **Lock 25 XLM & play the delivery run**, no wallet.
+Re-verified live 29 Dec 2026 (quest #20 locked 25 testnet XLM, tx `b0be8e25…d9f1`; forged run rejected on the live instance; `/healthz` OK).
+`Dockerfile` and `render.yaml` are also included for self-hosting.
+State resets on restart by design (testnet demo accounts).
 
 Optional env: `PORT` (default 3000), `ESCROW_MODE=classic`,
 `ORBIT_CONTRACT_ID` / `ORBIT_RPC_URL` to point at another deployment.
